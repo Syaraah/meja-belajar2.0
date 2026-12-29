@@ -13,7 +13,7 @@
       <button id="theme" type="button">🌙</button>
       <button class="cat" id="cat" aria-label="Elus kucing"><span id="face">=^･ω･^=</span></button>
       <h1>Meja Belajar</h1>
-      <p class="center s0" id="sub">Tambahkan tujuan belajar mu disini.</p>
+      <p class="center s0" id="sub">Tambahkan tujuan belajar mu disini.<br>Pilih materi SKD/CPNS, dasar TI, atau susun materi sendiri.</p>
       <div class="track"><div id="fill"></div></div>
       <p class="center f" id="msg" aria-live="polite"></p>
 
@@ -57,7 +57,13 @@
           <h2>Jaga momentum</h2>
         </div>
         <div class="body">
-          <p>Kerjakan mini-drill 10–15 soal setiap 2–3 hari supaya ketelitian dan konsistensi skor terjaga.</p>
+          <p>Pilih jalur belajar. Kuis dan kartu hafalan akan mengikuti materi yang kamu pilih.</p>
+          <label class="study-label" for="study-track-drill">Jalur belajar</label>
+          <select id="study-track-drill" aria-label="Jalur belajar untuk kuis">
+            <option value="cpns">Persiapan SKD/CPNS</option>
+            <option value="it">Dasar teknologi informasi</option>
+            <option value="custom">Materi saya</option>
+          </select>
           <div class="row">
             <button id="tq" aria-pressed="true">Kuis</button>
             <button id="tr" aria-pressed="false">🔔 Pengingat</button>
@@ -95,11 +101,27 @@
           <h2>Kartu hafalan</h2>
         </div>
         <div class="body">
+          <label class="study-label" for="study-track-cards">Jalur belajar</label>
+          <select id="study-track-cards" aria-label="Jalur belajar untuk kartu hafalan">
+            <option value="cpns">Persiapan SKD/CPNS</option>
+            <option value="it">Dasar teknologi informasi</option>
+            <option value="custom">Materi saya</option>
+          </select>
           <button id="flip"></button>
           <p class="center" id="count"></p>
           <div class="row">
             <button id="again2">Ulangi nanti</button>
             <button id="got">Sudah hafal</button>
+          </div>
+          <div id="custom-material" hidden>
+            <h3>Tambah materi sendiri</h3>
+            <label class="study-label" for="material-front">Pertanyaan atau istilah</label>
+            <input type="text" id="material-front" placeholder="Contoh: Apa fungsi DNS?">
+            <label class="study-label" for="material-back">Jawaban atau penjelasan</label>
+            <textarea id="material-back" rows="3" placeholder="Tulis jawabannya di sini" class="s3"></textarea>
+            <div class="row"><button id="add-material">Simpan materi</button></div>
+            <p class="center" id="material-status" aria-live="polite"></p>
+            <div id="custom-material-list"></div>
           </div>
         </div>
       </section>

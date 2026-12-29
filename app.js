@@ -428,21 +428,53 @@ const F = [
   ["Port HTTPS?", "443"],
   ["Port HTTP?", "80"],
   ["Port SSH?", "22"],
-  ["Port DNS?", "53 (UDP/TCP)"],
+  ["Port DNS?", "53 (UDP/TCP)", ["53 UDP TCP", "53 TCP UDP"]],
   ["Port SMTP?", "25"],
-  ["Port DHCP?", "67 (server) dan 68 (klien), UDP"],
+  ["Port DHCP?", "67 (server) dan 68 (klien), UDP", ["67 dan 68 UDP", "67 server dan 68 klien UDP"]],
   ["Port RDP?", "3389"],
   ["Fungsi VLAN?", "Memisahkan jaringan secara logis"],
   ["CIA triad?", "Confidentiality, Integrity, Availability"],
   ["Kepanjangan DRP?", "Disaster Recovery Plan"]
 ];
 
-let deck = [...F.keys()];
+const CPNS_F = [
+  ["Musyawarah untuk mencapai mufakat mencerminkan sila ke…", "Sila keempat."],
+  ["Lembaga yang memeriksa pengelolaan dan tanggung jawab keuangan negara?", "Badan Pemeriksa Keuangan (BPK)."],
+  ["Kapan Sumpah Pemuda diikrarkan?", "28 Oktober 1928."],
+  ["Apa sikap terbaik saat aplikasi kantor terganggu menjelang tenggat?", "Menelusuri penyebab, mengabari pengguna, dan menyiapkan solusi sementara."],
+  ["Apa yang dilakukan saat rekan meminta meminjam akun Anda?", "Menolak dengan sopan dan membantunya mengurus akses resmi."]
+];
+
+const savedStudyCards = load('studyCards', []);
+let customCards = Array.isArray(savedStudyCards)
+  ? savedStudyCards.filter(item =>
+    item && typeof item.front == 'string' && typeof item.back == 'string'
+  )
+  : [];
+
+let studyTrack = load('studyTrack', 'cpns');
+if (!['cpns', 'it', 'custom'].includes(studyTrack)) studyTrack = 'cpns';
+
+function activeFlashcards() {
+  if (studyTrack == 'cpns') return CPNS_F;
+  if (studyTrack == 'it') return F;
+  return customCards.map(item => [item.front, item.back]);
+}
+
+let deck = [...activeFlashcards().keys()];
 let back = false;
 
 function card() {
+  const flashcards = activeFlashcards();
+
+  if (!flashcards.length) {
+    $('flip').textContent = 'Belum ada kartu hafalan.';
+    $('count').textContent = 'Tambahkan materi sendiri di bawah ini untuk mulai belajar.';
+    return;
+  }
+
   $('flip').textContent = deck.length
-    ? F[deck[0]][back ? 1 : 0]
+    ? flashcards[deck[0]][back ? 1 : 0]
     : 'Semua kartu sudah hafal! 🎉';
   $('count').textContent = deck.length
     ? `Ketuk kartu untuk membalik. Sisa ${deck.length} kartu.`
@@ -465,7 +497,7 @@ $('got').onclick = () => {
 
 $('again2').onclick = () => {
   if (deck.length) deck.push(deck.shift());
-  else deck = [...F.keys()];
+  else deck = [...activeFlashcards().keys()];
   back = false;
   card();
 };
@@ -480,6 +512,53 @@ function keep(k, v) {
   } catch (e) {
     return false;
   }
+}
+
+function renderCustomMaterials() {
+  const list = $('custom-material-list');
+  list.replaceChildren();
+
+  if (!customCards.length) {
+    const empty = document.createElement('p');
+    empty.className = 'center';
+    empty.textContent = 'Belum ada materi. Tambahkan pertanyaan dan jawaban di atas.';
+    list.append(empty);
+    return;
+  }
+
+  customCards.forEach((item, index) => {
+    const entry = document.createElement('div');
+    const front = document.createElement('p');
+    const back = document.createElement('p');
+    const remove = document.createElement('button');
+
+    entry.className = 'note custom-material-item';
+    front.textContent = item.front;
+    back.textContent = item.back;
+    remove.type = 'button';
+    remove.textContent = 'Hapus';
+    remove.onclick = () => {
+      if (remove.dataset.confirm != 'true') {
+        remove.dataset.confirm = 'true';
+        remove.textContent = 'Yakin hapus?';
+        return;
+      }
+
+      const nextCards = customCards.filter((card, i) => i != index);
+      if (!keep('studyCards', nextCards)) {
+        $('material-status').textContent = 'Browser ini tidak bisa menyimpan perubahan.';
+        return;
+      }
+
+      customCards = nextCards;
+      resetStudyState();
+      renderCustomMaterials();
+      $('material-status').textContent = 'Materi dihapus.';
+    };
+
+    entry.append(front, back, remove);
+    list.append(entry);
+  });
 }
 
 function list() {
@@ -690,8 +769,173 @@ const Q = [
 
 let q = 0;
 let score = 0;
+let recallQuizCards = [];
+let recallQuizIndex = 0;
+let recallQuizScore = 0;
+let recallAnswerShown = false;
+let recallTypedAnswer = '';
+let recallChecked = false;
+let recallIsCorrect = false;
+
+function resetStudyState() {
+  deck = [...activeFlashcards().keys()];
+  back = false;
+  q = 0;
+  score = 0;
+  recallQuizCards = activeFlashcards().map(item => [...item]);
+  recallQuizIndex = 0;
+  recallQuizScore = 0;
+  recallAnswerShown = false;
+  recallTypedAnswer = '';
+  recallChecked = false;
+  recallIsCorrect = false;
+  card();
+  quiz();
+}
+
+function normalizeAnswer(value) {
+  return value.toLocaleLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function typedAnswerQuiz(answer, acceptedAnswers) {
+  const box = $('quiz');
+
+  if (recallChecked) {
+    const feedback = document.createElement('p');
+    const next = document.createElement('button');
+    feedback.className = recallIsCorrect ? 'note' : 'note recall-wrong';
+    feedback.textContent = recallIsCorrect
+      ? `Benar! Jawaban: ${answer}`
+      : `Belum tepat. Jawaban yang benar: ${answer}`;
+    next.textContent = 'Lanjut';
+    next.onclick = () => {
+      recallQuizIndex++;
+      recallTypedAnswer = '';
+      recallChecked = false;
+      recallIsCorrect = false;
+      quiz();
+    };
+    box.append(feedback, next);
+    return;
+  }
+
+  const input = document.createElement('input');
+  const status = document.createElement('p');
+  const check = document.createElement('button');
+
+  input.type = 'text';
+  input.setAttribute('aria-label', 'Jawaban Anda');
+  input.placeholder = 'Ketik jawabanmu di sini';
+  input.value = recallTypedAnswer;
+  status.className = 'center';
+  status.setAttribute('aria-live', 'polite');
+  check.textContent = 'Periksa jawaban';
+  check.onclick = () => {
+    const userAnswer = input.value.trim();
+    if (!userAnswer) {
+      status.textContent = 'Tulis jawaban terlebih dahulu.';
+      input.focus();
+      return;
+    }
+
+    recallTypedAnswer = userAnswer;
+    const accepted = [answer, ...acceptedAnswers]
+      .map(normalizeAnswer);
+    recallIsCorrect = accepted.includes(normalizeAnswer(userAnswer));
+    if (recallIsCorrect) recallQuizScore++;
+    recallChecked = true;
+    quiz();
+  };
+
+  box.append(input, check, status);
+  input.addEventListener('keydown', event => {
+    if (event.key == 'Enter') check.click();
+  });
+}
+
+function recallQuiz() {
+  const box = $('quiz');
+
+  if (!recallQuizCards.length) {
+    box.textContent = 'Belum ada materi untuk kuis. Tambahkan kartu di halaman Kartu Hafalan.';
+    return;
+  }
+
+  if (recallQuizIndex == recallQuizCards.length) {
+    box.innerHTML =
+      `<p class="note center">Skor kamu ${recallQuizScore} dari ${recallQuizCards.length} 🏆</p>` +
+      '<div class="row"><button id="again">Main lagi</button></div>';
+    $('again').onclick = () => {
+      recallQuizIndex = 0;
+      recallQuizScore = 0;
+      recallAnswerShown = false;
+      recallTypedAnswer = '';
+      recallChecked = false;
+      recallIsCorrect = false;
+      quiz();
+    };
+    return;
+  }
+
+  const [question, answer, acceptedAnswers = []] = recallQuizCards[recallQuizIndex];
+  box.replaceChildren();
+
+  const prompt = document.createElement('p');
+  const number = document.createElement('b');
+  number.textContent = `Soal ${recallQuizIndex + 1}/${recallQuizCards.length}. `;
+  prompt.append(number, document.createTextNode(question));
+  box.append(prompt);
+
+  if (studyTrack == 'it') {
+    typedAnswerQuiz(answer, acceptedAnswers);
+    return;
+  }
+
+  if (!recallAnswerShown) {
+    const row = document.createElement('div');
+    const reveal = document.createElement('button');
+    row.className = 'row';
+    reveal.textContent = 'Tampilkan jawaban';
+    reveal.onclick = () => {
+      recallAnswerShown = true;
+      quiz();
+    };
+    row.append(reveal);
+    box.append(row);
+    return;
+  }
+
+  const answerText = document.createElement('p');
+  const row = document.createElement('div');
+  const remembered = document.createElement('button');
+  const review = document.createElement('button');
+
+  answerText.className = 'note';
+  answerText.textContent = answer;
+  row.className = 'row';
+  remembered.textContent = 'Saya ingat';
+  review.textContent = 'Perlu diulang';
+  remembered.onclick = () => {
+    recallQuizScore++;
+    recallQuizIndex++;
+    recallAnswerShown = false;
+    quiz();
+  };
+  review.onclick = () => {
+    recallQuizIndex++;
+    recallAnswerShown = false;
+    quiz();
+  };
+  row.append(remembered, review);
+  box.append(answerText, row);
+}
 
 function quiz() {
+  if (studyTrack != 'cpns') {
+    recallQuiz();
+    return;
+  }
+
   const box = $('quiz');
 
   if (q == Q.length) {
@@ -734,8 +978,51 @@ function quiz() {
   });
 }
 
+function setStudyTrack(track, persist = true) {
+  if (!['cpns', 'it', 'custom'].includes(track)) return;
+
+  studyTrack = track;
+  $('study-track-drill').value = track;
+  $('study-track-cards').value = track;
+  $('custom-material').hidden = track != 'custom';
+  $('material-status').textContent = '';
+
+  if (persist && !keep('studyTrack', track)) {
+    $('msg').textContent = 'Browser ini tidak bisa menyimpan pilihan materi.';
+  }
+
+  renderCustomMaterials();
+  resetStudyState();
+}
+
+$('study-track-drill').onchange = e => setStudyTrack(e.target.value);
+$('study-track-cards').onchange = e => setStudyTrack(e.target.value);
+
+$('add-material').onclick = () => {
+  const front = $('material-front').value.trim();
+  const back = $('material-back').value.trim();
+
+  if (!front || !back) {
+    $('material-status').textContent = 'Isi pertanyaan dan jawaban terlebih dahulu.';
+    return;
+  }
+
+  const nextCards = [...customCards, { front, back }];
+  if (!keep('studyCards', nextCards)) {
+    $('material-status').textContent = 'Browser ini tidak bisa menyimpan materi.';
+    return;
+  }
+
+  customCards = nextCards;
+  $('material-front').value = '';
+  $('material-back').value = '';
+  $('material-status').textContent = 'Materi tersimpan dan siap dipelajari.';
+  renderCustomMaterials();
+  resetStudyState();
+};
+
+setStudyTrack(studyTrack, false);
 page(0);
-quiz();
 show(cur);
 mode(0);
 progress();

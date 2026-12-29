@@ -193,6 +193,32 @@ input:checked + span {
   padding: 10px 14px;
 }
 
+.study-label {
+  display: block;
+  padding: 4px 0;
+  border: 0;
+  font-weight: 700;
+}
+
+#study-track-drill,
+#study-track-cards {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+#custom-material-list .note {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.custom-material-item p:first-child {
+  font-weight: 700;
+}
+
+#custom-material textarea {
+  margin-top: 0;
+}
+
 #time {
   font: 700 3.2rem Fredoka, sans-serif;
   text-align: center;
@@ -300,6 +326,10 @@ section[hidden] {
 .opt.no {
   background: var(--pink);
   color: var(--on);
+}
+
+.recall-wrong {
+  background: var(--pink);
 }
 
 .opt:disabled {
