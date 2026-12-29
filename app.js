@@ -31,53 +31,22 @@ const save = (k, v) => {
 
 const W = [
   [
-    "Infrastruktur & Jaringan",
+    "Tambahkan judul materi",
     [
-      "TCP/IP",
-      "Routing",
-      "VLAN",
-      "DNS",
-      "Firewall",
-      "VPN",
-      "Load balancing",
-      "Troubleshooting"
+      "Tambah tugas/materi",
     ],
-    "Ringkasan topologi dan cheat sheet port/protokol"
-  ],
-  [
-    "Data, Sistem & Aplikasi",
+    "Tambahkan judul materi",
     [
-      "RDBMS vs. NoSQL",
-      "SQL",
-      "Indexing",
-      "SDLC",
-      "API/REST",
-      "Dasar container dan cloud"
-    ],
-    "Latihan kasus desain skema dan debugging"
-  ],
-  [
-    "Keamanan & Tata Kelola TI",
+      "Tambah tugas/materi",
+    ],    
+    "Tambahkan judul materi",
     [
-      "CIA triad",
-      "IAM",
-      "Enkripsi",
-      "OWASP Top 10",
-      "Backup/DRP",
-      "ITIL",
-      "COBIT",
-      "ISO 27001"
+      "Tambah tugas/materi",
     ],
-    "Peta kontrol risiko dan checklist audit TI"
-  ],
-  [
-    "Audit Sektor Publik & Simulasi",
+    "Tambahkan judul materi",
     [
-      "Pengendalian internal TI",
-      "Jejak audit (audit trail)",
-      "Manajemen aset TI",
-      "Try out terukur"
-    ],
+      "Tambah tugas/materi",
+    ],    
     "Evaluasi topik lemah dan drill soal waktu terbatas"
   ]
 ];
