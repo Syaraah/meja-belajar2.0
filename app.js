@@ -32,32 +32,46 @@ const save = (k, v) => {
 const W = [
   [
     "Tambahkan judul materi",
-    [
-      "Tambah tugas/materi",
-    ],
-  ]  
+    ["Tambah tugas/materi"]
+  ],
   [
     "Tambahkan judul materi",
-    [
-      "Tambah tugas/materi",
-    ],
+    ["Tambah tugas/materi"]
+  ],
+  [
+    "Tambahkan judul materi",
+    ["Tambah tugas/materi"]
+  ],
+  [
+    "Tambahkan judul materi",
+    ["Tambah tugas/materi"]
   ]
-  [
-    "Tambahkan judul materi",
-    [
-      "Tambah tugas/materi",
-    ],
-  ]
-  [
-    "Tambahkan judul materi",
-    [
-      "Tambah tugas/materi",
-    ],
-  ]  
 ];
 
 let done = load('done', {});
 let cur = load('week', 0);
+const savedWeeks = load('weeks', null);
+const savedTemplateVersion = load('weekTemplateVersion', 0);
+
+if (Array.isArray(savedWeeks) && savedWeeks.length == W.length) {
+  const migratedWeeks = savedWeeks.map((week, i) => {
+    if (
+      !Array.isArray(week) ||
+      typeof week[0] != 'string' ||
+      !Array.isArray(week[1])
+    ) {
+      return W[i];
+    }
+
+    return [week[0], week[1].filter(task => typeof task == 'string')];
+  });
+  W.splice(0, W.length, ...migratedWeeks);
+} else if (savedTemplateVersion < 1) {
+  done = {};
+  save('done', done);
+}
+
+save('weekTemplateVersion', 1);
 
 function progress() {
   const total = W.reduce((a, w) => a + w[1].length, 0);
@@ -78,9 +92,6 @@ function progress() {
         ? 'Lanjut pelan-pelan, ya 🐾'
         : 'Yuk, centang topik pertamamu 🐾');
 }
-
-const saved = load('weeks', 0);
-if (saved) W.splice(0, 4, ...saved);
 
 let edit = false;
 
@@ -108,7 +119,7 @@ function show(i) {
     `<button aria-pressed="${i == j}" data-w="${j}">Mgg ${j + 1}</button>`
   ).join('');
 
-  const [t, list, out] = W[i];
+  const [t, list] = W[i];
   const field = (k, v, l) =>
     `<input type="text" data-f="${k}" value="${esc(v)}" aria-label="${l}">`;
 
@@ -118,12 +129,11 @@ function show(i) {
         list.map((x, j) =>
           `<div class="s4">${field(j, x, 'Tugas ' + (j + 1))}<button data-del="${j}" aria-label="Hapus tugas">🗑️</button></div>`
         ).join('') +
-        `<div class="row"><button data-add>➕ Tambah tugas</button></div><p>Target ${field('o', out, 'Target')}</p>`
+        '<div class="row"><button data-add>➕ Tambah tugas</button></div>'
       : `<h2 class="s5">${esc(t)}</h2>` +
         list.map((x, j) =>
           `<label><input type="checkbox" data-k="${i}-${j}" ${done[i + '-' + j] ? 'checked' : ''}><span>${esc(x)}</span></label>`
-        ).join('') +
-        `<p class="note"><b>Target:</b> ${esc(out)}</p>`
+        ).join('')
   ) + `<div class="row"><button data-edit>${edit ? '✅ Selesai' : '✏️ Edit tugas'}</button></div>`;
 }
 
@@ -136,7 +146,6 @@ $('week').onchange = e => {
     save('done', done);
   } else if (f) {
     if (f == 't') W[cur][0] = v;
-    else if (f == 'o') W[cur][2] = v;
     else W[cur][1][f] = v || 'Tugas tanpa nama';
     store();
   }
@@ -649,18 +658,32 @@ $('sub').onblur = () => {
 
 list();
 
-function theme(dark) {
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  $('theme').textContent = dark ? '☀️' : '🌙';
+function theme(mode) {
+  const button = $('theme');
+  const next = {
+    light: ['🌙', 'Aktifkan tema gelap'],
+    dark: ['◐', 'Aktifkan tema hitam putih'],
+    bw: ['☀️', 'Aktifkan tema terang']
+  }[mode];
+
+  document.documentElement.dataset.theme = mode;
+  button.textContent = next[0];
+  button.setAttribute('aria-label', next[1]);
+  button.title = next[1];
 }
 
 $('theme').onclick = () => {
-  const d = document.documentElement.dataset.theme != 'dark';
-  theme(d);
-  save('dark', d);
+  const modes = ['light', 'dark', 'bw'];
+  const current = document.documentElement.dataset.theme;
+  const next = modes[(modes.indexOf(current) + 1) % modes.length];
+  theme(next);
+  save('theme', next);
 };
 
-theme(load('dark', false));
+const savedTheme = load('theme', null);
+theme(['light', 'dark', 'bw'].includes(savedTheme)
+  ? savedTheme
+  : load('dark', false) ? 'dark' : 'light');
 card();
 link();
 setInterval(check, 30000);
