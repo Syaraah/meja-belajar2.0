@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Meja Belajar Pranata Komputer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main>
+      <button id="theme" type="button">🌙</button>
+      <button class="cat" id="cat" aria-label="Elus kucing"><span id="face">=^･ω･^=</span></button>
+      <h1>Meja Belajar</h1>
+      <p class="center s0" id="sub">SKB Ahli Pertama, Badan Pemeriksa Keuangan.<br>Modal skor simulasi SKD 472: TWK 125, TIU 155, TKP 192.</p>
+      <div class="track"><div id="fill"></div></div>
+      <p class="center f" id="msg" aria-live="polite"></p>
+
+      <div id="alarm" role="alert" hidden>
+        🔔 Waktunya mini-drill!
+        <button id="doit">Kerjakan sekarang</button>
+      </div>
+      <nav class="menu" id="menu" aria-label="Menu"></nav>
+
+      <section class="page">
+        <div class="bar">
+          <h2>Peta 4 minggu</h2>
+          <span>💾</span>
+        </div>
+        <div class="body">
+          <nav id="tabs"></nav>
+          <div id="week"></div>
+        </div>
+      </section>
+
+      <section class="page" hidden>
+        <div class="bar s1">
+          <h2>Sesi hari ini</h2>
+          <span>⏰</span>
+        </div>
+        <div class="body">
+          <div class="row" id="modes"></div>
+          <div id="time">15:00</div>
+          <p class="center" id="task"></p>
+          <div class="row">
+            <button id="go">Mulai</button>
+            <button id="reset">Ulangi</button>
+          </div>
+          <div class="row">
+            <button id="mus" aria-pressed="true">🎵 Musik santai: nyala</button>
+            <input type="range" id="vol" min="0" max="100" value="50" aria-label="Volume musik">
+          </div>
+        </div>
+      </section>
+
+      <section class="page" hidden>
+        <div class="bar s2">
+          <h2>Jaga momentum SKD</h2>
+          <span>🌱</span>
+        </div>
+        <div class="body">
+          <p>Kerjakan mini-drill 10–15 soal TWK dan TKP setiap 2–3 hari supaya ketelitian dan konsistensi skor terjaga.</p>
+          <div class="row">
+            <button id="tq" aria-pressed="true">Kuis</button>
+            <button id="tr" aria-pressed="false">🔔 Pengingat</button>
+            <button id="tn" aria-pressed="false">📝 Catatan</button>
+          </div>
+          <div id="quiz"></div>
+          <div id="rem" class="center" hidden>
+            <p>
+              Ingatkan setiap
+              <select id="every" aria-label="Selang hari">
+                <option value="2">2 hari</option>
+                <option value="3">3 hari</option>
+              </select>
+              pukul
+              <input type="time" id="at" value="19:00" aria-label="Jam pengingat">
+            </p>
+            <p><a id="gcal" target="_blank" rel="noopener">Tambahkan ke Google Calendar</a></p>
+            <p class="note">Pengingat di halaman ini hanya muncul saat website sedang dibuka. Pakai Google Calendar supaya tetap diingatkan saat ditutup.</p>
+          </div>
+          <div id="notes" hidden>
+            <input type="text" id="nt" placeholder="Judul catatan" aria-label="Judul catatan">
+            <textarea id="nb" rows="5" placeholder="Tulis ringkasan atau alasan jawaban salah…" aria-label="Isi catatan" class="s3"></textarea>
+            <div class="row"><button id="ns">Simpan catatan</button></div>
+            <p class="center" id="nm" aria-live="polite"></p>
+            <div id="nl"></div>
+          </div>
+          <div class="row"><button id="drill">Sudah drill hari ini</button></div>
+          <p class="center" id="last"></p>
+        </div>
+      </section>
+
+      <section class="page" hidden>
+        <div class="bar s1">
+          <h2>Kartu hafalan</h2>
+          <span>🃏</span>
+        </div>
+        <div class="body">
+          <button id="flip"></button>
+          <p class="center" id="count"></p>
+          <div class="row">
+            <button id="again2">Ulangi nanti</button>
+            <button id="got">Sudah hafal</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" hidden>
+        <div class="bar">
+          <h2>Info resmi</h2>
+          <span>📮</span>
+        </div>
+        <div class="body">
+          <p>
+            Cek jadwal, bobot, dan rincian materi SKB periode ini di
+            <a href="https://daftar-sscasn.bkn.go.id/home" target="_blank" rel="noopener">SSCASN</a>
+            dan
+            <a href="https://www.bpk.go.id/" target="_blank" rel="noopener">BPK</a>.
+          </p>
+          <p>
+            <span class="f">No. register</span> (hanya tersimpan di browser ini)
+            <input type="text" id="reg" aria-label="Nomor register" placeholder="Tempel nomor register di sini" autocomplete="off">
+          </p>
+        </div>
+      </section>
+
+      <footer class="center">© 2026 Syarahil Muharam Sayidina</footer>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
