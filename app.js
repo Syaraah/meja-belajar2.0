@@ -35,20 +35,25 @@ const W = [
     [
       "Tambah tugas/materi",
     ],
-    "Tambahkan judul materi",
-    [
-      "Tambah tugas/materi",
-    ],    
+  ]  
+  [
     "Tambahkan judul materi",
     [
       "Tambah tugas/materi",
     ],
+  ]
+  [
     "Tambahkan judul materi",
     [
       "Tambah tugas/materi",
-    ],    
-    "Evaluasi topik lemah dan drill soal waktu terbatas"
+    ],
   ]
+  [
+    "Tambahkan judul materi",
+    [
+      "Tambah tugas/materi",
+    ],
+  ]  
 ];
 
 let done = load('done', {});
